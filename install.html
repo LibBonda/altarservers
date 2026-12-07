@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1440">
+<title>Install the Polow Altar Servers app</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root { --navy:#0b1440; --gold:#ffc83d; --ink:#1b2340; --mute:#5b6480; --line:#dfe3ee; --hi:#ff8a00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#f3f5fa; }
+  header { background:var(--navy); color:#fff; text-align:center; padding:28px 16px 22px; }
+  header img { width:72px; height:72px; border-radius:16px; }
+  header h1 { margin:10px 0 4px; font-size:24px; }
+  header p { margin:0; opacity:.85; }
+  .tabs { display:flex; gap:8px; justify-content:center; margin:18px 12px 0; }
+  .tabs a { padding:10px 18px; border-radius:999px; background:#fff; border:1px solid var(--line); color:var(--ink); text-decoration:none; font-weight:700; }
+  .tabs a:hover { border-color:var(--navy); }
+  section.os { max-width:1100px; margin:0 auto; padding:24px 16px 8px; }
+  section.os h2 { font-size:22px; margin:0 0 4px; }
+  section.os > p { margin:0 0 16px; color:var(--mute); }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px; text-align:center; }
+  .step h3 { margin:0 0 4px; font-size:17px; }
+  .step .n { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--navy); color:#fff; font-weight:800; margin-bottom:8px; }
+  .step p { margin:10px 0 0; font-size:15px; }
+  .note { max-width:1100px; margin:18px auto 30px; padding:0 16px; color:var(--mute); font-size:14px; }
+
+  /* ---------- the phone pictures ---------- */
+  .phone { width:210px; height:420px; margin:6px auto 0; border-radius:30px; background:#111; padding:9px; box-shadow:0 8px 24px rgba(0,0,0,.18); position:relative; }
+  .scr { width:100%; height:100%; border-radius:22px; overflow:hidden; background:var(--navy); position:relative; font-size:11px; }
+  .status { height:20px; display:flex; justify-content:space-between; align-items:center; padding:0 12px; color:#fff; font-size:10px; font-weight:700; }
+  .app { position:absolute; left:0; right:0; top:46px; bottom:0; color:#fff; text-align:center; padding-top:22px; }
+  .app img { width:62px; height:62px; border-radius:50%; }
+  .app b { display:block; margin:8px 0 2px; font-size:14px; }
+  .app .card { margin:10px 14px 0; height:30px; border-radius:8px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); }
+  .app .card.y { background:var(--gold); border:0; }
+  /* Chrome (Android): address bar at the top */
+  .cbar { height:26px; margin:0 6px; display:flex; align-items:center; gap:5px; }
+  .cbar .url { flex:1; height:22px; border-radius:11px; background:#2a3150; color:#cfd6f2; display:flex; align-items:center; padding:0 8px; font-size:9.5px; white-space:nowrap; overflow:hidden; }
+  .dots { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:15px; font-weight:900; line-height:1; }
+  /* Safari (iPhone): address bar and buttons at the bottom */
+  .sbar { position:absolute; left:0; right:0; bottom:0; height:62px; background:rgba(245,246,250,.97); border-top:1px solid #d9dce6; }
+  .sbar .url { margin:7px 10px 0; height:22px; border-radius:8px; background:#e3e6ee; color:#333; font-size:9.5px; display:flex; align-items:center; justify-content:center; }
+  .sbar .btns { display:flex; justify-content:space-around; align-items:center; height:30px; color:#1a73e8; font-size:15px; }
+  .ring { outline:3px solid var(--hi); outline-offset:2px; border-radius:8px; animation:pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { outline-color:rgba(255,138,0,.35); } }
+  .tap { position:absolute; width:26px; height:26px; border-radius:50%; background:rgba(255,138,0,.35); border:2px solid var(--hi); pointer-events:none; }
+  /* menus and sheets */
+  .menu { position:absolute; right:6px; top:46px; width:150px; background:#fff; color:#222; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,.35); padding:4px 0; text-align:left; z-index:3; }
+  .menu div { padding:7px 10px; font-size:10.5px; }
+  .menu div.ring { margin:2px 4px; padding:5px 6px; background:#fff3e0; font-weight:700; }
+  .dim { position:absolute; inset:0; background:rgba(0,0,0,.45); z-index:2; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:#f2f2f7; color:#222; border-radius:14px 14px 0 0; z-index:3; padding:10px 8px 14px; text-align:left; }
+  .sheet .row { background:#fff; border-radius:8px; margin:5px 2px; padding:8px 10px; font-size:10.5px; display:flex; justify-content:space-between; }
+  .sheet .row.ring { font-weight:700; background:#fff3e0; }
+  .dialog { position:absolute; left:14px; right:14px; top:120px; background:#fff; color:#222; border-radius:14px; padding:14px; z-index:3; text-align:left; }
+  .dialog .hd { display:flex; gap:8px; align-items:center; font-weight:700; font-size:12px; }
+  .dialog img { width:30px; height:30px; border-radius:7px; }
+  .dialog .acts { display:flex; justify-content:flex-end; gap:12px; margin-top:14px; font-size:11px; font-weight:700; color:#1a73e8; }
+  .dialog .acts span.ring { padding:3px 8px; }
+  .ios-add { position:absolute; inset:0; background:#f2f2f7; color:#222; z-index:3; text-align:left; }
+  .ios-add .top { display:flex; justify-content:space-between; align-items:center; gap:4px; padding:28px 8px 8px; font-size:10px; white-space:nowrap; }
+  .ios-add .top .add { color:#1a73e8; font-weight:800; padding:2px 8px; }
+  .ios-add .box { margin:6px 10px; background:#fff; border-radius:10px; padding:10px; display:flex; gap:10px; align-items:center; }
+  .ios-add .box img { width:40px; height:40px; border-radius:9px; }
+  .ios-add .box .nm { font-size:12px; font-weight:700; border-bottom:1px solid #ddd; padding-bottom:4px; }
+  .ios-add .box small { color:#777; font-size:9px; }
+  /* home screen */
+  .home { position:absolute; inset:20px 0 0 0; background:linear-gradient(160deg,#4b6cb7,#182848); display:grid; grid-template-columns:repeat(4,1fr); align-content:start; gap:14px 0; padding:18px 8px; }
+  .home .ic { text-align:center; color:#fff; font-size:8.5px; }
+  .home .ic i { display:block; width:36px; height:36px; margin:0 auto 3px; border-radius:9px; background:rgba(255,255,255,.25); }
+  .home .ic.me img { width:36px; height:36px; border-radius:9px; display:block; margin:0 auto 3px; }
+  .home .ic.me { font-weight:700; }
+  .home .ic.me.ring { outline-offset:3px; border-radius:10px; }
+  .home.and .ic i, .home.and .ic.me img { border-radius:50%; }
+
+  /* ?shot=a1 shows one picture alone, for saving it as an image */
+  body.shot header, body.shot .tabs, body.shot .note, body.shot section.os > h2, body.shot section.os > p { display:none; }
+  body.shot { background:#fff; }
+  body.shot section.os { padding:0; }
+  body.shot .steps { display:block; }
+  body.shot .step { display:none; border:0; border-radius:0; width:300px; padding:14px 18px 18px; }
+  body.shot .step.on { display:block; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="">
+  <h1>Polow Altar Servers</h1>
+  <p>Put the app on your phone's home screen. It takes less than a minute.</p>
+</header>
+<nav class="tabs"><a href="#android">Android</a><a href="#iphone">iPhone</a></nav>
+
+<section class="os" id="android">
+  <h2>Android (Chrome)</h2>
+  <p>Use the Chrome browser. If the link opened somewhere else (for example inside WhatsApp), choose "Open in Chrome" first.</p>
+  <div class="steps">
+    <div class="step" id="a1"><div class="n">1</div><h3>Open the link in Chrome</h3>
+      <div class="phone"><div class="scr"><div class="status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+        <div class="cbar"><div class="url ring">libbonda.github.io/altarservers</div><div class="dots">&#8942;</div></div>
+        <div class="app"><img src="icon-192.png" alt=""><b>Polow Altar Servers</b><div class="card y"></div><div class="card"></div><div class="card"></div></div>
+      </div></div>
+      <p>Open <b>libbonda.github.io/altarservers</b>. You'll see the sign-in page.</p></div>
+    <div class="step" id="a2"><div class="n">2</div><h3>Tap the menu</h3>
+      <div class="phone"><div class="scr"><div class="status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+        <div class="cbar"><div class="url">libbonda.github.io/altarservers</div><div class="dots ring">&#8942;</div></div>
+        <div class="app"><img src="icon-192.png" alt=""><b>Polow Altar Servers</b><div class="card y"></div><div class="card"></div></div>
+        <div class="menu"><div>New tab</div><div>History</div><div>Share&hellip;</div><div class="ring">&#8853; Add to Home screen</div><div>Settings</div></div>
+      </div></div>
+      <p>Tap <b>&#8942;</b> at the top right, then <b>Add to Home screen</b> (or <b>Install app</b>).</p></div>
+    <div class="step" id="a3"><div class="n">3</div><h3>Tap Install</h3>
+      <div class="phone"><div class="scr"><div class="status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+        <div class="cbar"><div class="url">libbonda.github.io/altarservers</div><div class="dots">&#8942;</div></div>
+        <div class="app"><img src="icon-192.png" alt=""><b>Polow Altar Servers</b></div>
+        <div class="dim"></div>
+        <div class="dialog"><div class="hd"><img src="icon-192.png" alt="">Install app?</div><div style="margin-top:8px;font-size:11px">Polow Altar Servers<br><span style="color:#777">libbonda.github.io</span></div>
+          <div class="acts"><span>Cancel</span><span class="ring">Install</span></div></div>
+      </div></div>
+      <p>Tap <b>Install</b> (or <b>Add</b>).</p></div>
+    <div class="step" id="a4"><div class="n">4</div><h3>Open it from your home screen</h3>
+      <div class="phone"><div class="scr"><div class="status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+        <div class="home and"><div class="ic"><i></i>Phone</div><div class="ic"><i></i>Messages</div><div class="ic"><i></i>Chrome</div><div class="ic"><i></i>Camera</div>
+          <div class="ic"><i></i>Photos</div><div class="ic me ring"><img src="icon-maskable-512.png" alt="">Polow Altar&hellip;</div><div class="ic"><i></i>Maps</div><div class="ic"><i></i>Clock</div></div>
+      </div></div>
+      <p>The crest icon is now on your home screen. Tap it to open the app full screen.</p></div>
+  </div>
+</section>
+
+<section class="os" id="iphone">
+  <h2>iPhone and iPad (Safari)</h2>
+  <p>Use Safari. If the link opened inside another app (for example WhatsApp), tap the compass or "Open in Safari" first.</p>
+  <div class="steps">
+    <div class="step" id="i1"><div class="n">1</div><h3>Open the link in Safari</h3>
+      <div class="phone"><div class="scr"><div class="status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+        <div class="app" style="top:24px"><img src="icon-192.png" alt=""><b>Polow Altar Servers</b><div class="card y"></div><div class="card"></div><div class="card"></div></div>
+        <div class="sbar"><div class="url ring">libbonda.github.io</div><div class="btns"><span>&#8249;</span><span>&#8250;</span><span><svg width="13" height="15" viewBox="0 0 13 15" style="vertical-align:-2px" fill="none" stroke="#1a73e8" stroke-width="1.5"><path d="M6.5 1v8.5M3.5 4 6.5 1l3 3"/><path d="M4 6.5H2v7.5h9V6.5H9"/></svg></span><span>&#9636;</span><span>&#8943;</span></div></div>
+      </div></div>
+      <p>Open <b>libbonda.github.io/altarservers</b>. You'll see the sign-in page.</p></div>
+    <div class="step" id="i2"><div class="n">2</div><h3>Tap Share</h3>
+      <div class="phone"><div class="scr"><div class="status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+        <div class="app" style="top:24px"><img src="icon-192.png" alt=""><b>Polow Altar Servers</b><div class="card y"></div><div class="card"></div></div>
+        <div class="sbar"><div class="url">libbonda.github.io</div><div class="btns"><span>&#8249;</span><span>&#8250;</span><span class="ring" style="padding:0 5px"><svg width="13" height="15" viewBox="0 0 13 15" style="vertical-align:-2px" fill="none" stroke="#1a73e8" stroke-width="1.5"><path d="M6.5 1v8.5M3.5 4 6.5 1l3 3"/><path d="M4 6.5H2v7.5h9V6.5H9"/></svg></span><span>&#9636;</span><span>&#8943;</span></div></div>
+      </div></div>
+      <p>Tap <b>Share</b> <svg width="13" height="15" viewBox="0 0 13 15" style="vertical-align:-2px" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6.5 1v8.5M3.5 4 6.5 1l3 3"/><path d="M4 6.5H2v7.5h9V6.5H9"/></svg> (the square with an arrow pointing up). On newer iPhones, tap <b>&#8943;</b> first, then <b>Share</b>.</p></div>
+    <div class="step" id="i3"><div class="n">3</div><h3>Add to Home Screen</h3>
+      <div class="phone"><div class="scr"><div class="status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+        <div class="app" style="top:24px"><img src="icon-192.png" alt=""><b>Polow Altar Servers</b></div>
+        <div class="dim"></div>
+        <div class="sheet"><div style="font-size:11px;font-weight:700;padding:2px 6px 4px">Polow Altar Servers</div>
+          <div class="row">Copy<span>&#10697;</span></div><div class="row">Add to Reading List<span>&#9675;&#9675;</span></div><div class="row">Add Bookmark<span>&#9633;</span></div>
+          <div class="row ring">Add to Home Screen<span>&#8862;</span></div><div class="row">Find on Page<span>&#9906;</span></div></div>
+      </div></div>
+      <p>Scroll down the list and tap <b>Add to Home Screen</b>.</p></div>
+    <div class="step" id="i4"><div class="n">4</div><h3>Tap Add</h3>
+      <div class="phone"><div class="scr"><div class="status" style="color:#222"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+        <div class="ios-add"><div class="top"><span style="color:#1a73e8">Cancel</span><b style="font-size:10px">Add to Home Screen</b><span class="add ring">Add</span></div>
+          <div class="box"><img src="apple-touch-icon.png" alt=""><div style="flex:1"><div class="nm">Polow Altar Servers</div><small>libbonda.github.io</small></div></div>
+          <div style="margin:8px 14px;font-size:9px;color:#777">An icon will be added to your Home Screen so you can quickly open this website.</div>
+          <div style="margin:6px 14px;font-size:10px;display:flex;justify-content:space-between"><span>Open as Web App</span><span style="display:inline-block;width:26px;height:15px;border-radius:8px;background:#34c759"></span></div></div>
+      </div></div>
+      <p>Keep the name <b>Polow Altar Servers</b> and tap <b>Add</b> at the top right. If you see "Open as Web App", leave it on.</p></div>
+    <div class="step" id="i5"><div class="n">5</div><h3>Open it from your Home Screen</h3>
+      <div class="phone"><div class="scr"><div class="status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+        <div class="home"><div class="ic"><i></i>Phone</div><div class="ic"><i></i>Messages</div><div class="ic"><i></i>Safari</div><div class="ic"><i></i>Camera</div>
+          <div class="ic"><i></i>Photos</div><div class="ic me ring"><img src="apple-touch-icon.png" alt="">Polow Altar&hellip;</div><div class="ic"><i></i>Maps</div><div class="ic"><i></i>Clock</div></div>
+      </div></div>
+      <p>Tap the crest icon to open the app full screen.</p></div>
+  </div>
+</section>
+
+<p class="note">The pictures are a guide: the menus on your phone may look a little different depending on its make and version.
+Then sign in with your email, or use <b>Ask to join</b> if this is your first time. The app is private to our altar servers and their families,
+so please don't share your sign-in. <a href="./">Open the app</a></p>
+
+<script>
+  // ?shot=a2 shows one picture on its own, so it can be saved as an image to share.
+  var s = new URLSearchParams(location.search).get('shot');
+  if (s && document.getElementById(s)) { document.body.classList.add('shot'); document.getElementById(s).classList.add('on'); }
+</script>
+</body>
+</html>
