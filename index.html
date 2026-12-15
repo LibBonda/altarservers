@@ -26,6 +26,28 @@
   // Anything after ? (for example ?v=classic) is passed on to the app.
   var APP = 'https://script.google.com/macros/s/AKfycbxPU3qgcFrOyYtErUbggG5B9uafzfDPhu-Bi5910BYA-07-RLikz2KBr7Ps2OAled_9/exec';
   document.getElementById('app').src = APP + location.search;
+  // Install prompt (Version 63): the app asks this page whether it can offer "Install the app".
+  // Android/Chrome gives the install offer only to this top page, so it is kept here and used when the app asks.
+  var offer = null, installed = false;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; tell(); });
+  window.addEventListener('appinstalled', function () { installed = true; offer = null; tell(); });
+  var asker = null, askerOrigin = '';
+  function okOrigin(o) { return /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(o); }
+  function state() {
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return { t: 'asa-install-state', standalone: !!(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone),
+      can: !!offer, installed: installed, ios: ios, safari: ios && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua) };
+  }
+  function tell() { if (asker) try { asker.postMessage(state(), askerOrigin); } catch (x) {} }
+  window.addEventListener('message', function (e) {
+    if (!okOrigin(e.origin) || !e.data || typeof e.data.t !== 'string') return;
+    asker = e.source; askerOrigin = e.origin;
+    if (e.data.t === 'asa-install?') tell();
+    if (e.data.t === 'asa-install-go' && offer) {
+      var o = offer; offer = null; o.prompt();
+      o.userChoice.then(function (c) { if (c && c.outcome === 'accepted') installed = true; tell(); }, tell);
+    }
+  });
   // Lets phones add this page to the home screen as the "Polow Altar Servers" app.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
