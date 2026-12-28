@@ -17,6 +17,22 @@
 <style>
   html, body { margin: 0; height: 100%; background: #0b1440; overflow: hidden; }
   iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; }
+  /* The pop-ups on opening (alerts.js) */
+  #pop { position: fixed; inset: 0; z-index: 9; display: flex; align-items: flex-end; justify-content: center; background: rgba(4, 8, 28, .62); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #17204a; }
+  #pop .box { box-sizing: border-box; width: 100%; max-width: 460px; max-height: 92%; overflow: auto; background: #fff; border-radius: 22px 22px 0 0; padding: 20px 20px calc(18px + env(safe-area-inset-bottom)); }
+  #pop .ic { width: 52px; height: 52px; border-radius: 15px; background: #0b1440; display: grid; place-items: center; }
+  #pop .ic svg { width: 28px; height: 28px; fill: none; stroke: #ffc23d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #pop h2 { font-size: 21px; line-height: 1.25; margin: 14px 0 6px; outline: 0; }
+  #pop p { margin: 6px 0; } #pop .s { color: #56608a; font-size: 14.5px; }
+  #pop ul { margin: 8px 0 10px; padding-left: 20px; } #pop li { margin: 5px 0; }
+  #pop ol { margin: 10px 0; padding-left: 22px; } #pop ol li { margin: 10px 0; }
+  #pop ol.pics { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } #pop .pics li { margin: 0; } #pop .pics li:last-child { grid-column: 1 / -1; } #pop ol img { display: block; width: 100%; height: 190px; object-fit: cover; object-position: 50% 82%; background: #fff; box-sizing: border-box; margin-top: 8px; border: 1px solid #d9deef; border-radius: 12px; }
+  #pop .b { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  #pop button { font-family: inherit; font-weight: 700; font-size: 16px; line-height: 1.2; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 13px; background: #1c2f8f; color: #fff; cursor: pointer; }
+  #pop button.soft { background: #eef1fb; color: #1c2f8f; }
+  #pop button:focus-visible { outline: 3px solid #ffc23d; outline-offset: 2px; }
+  @media (min-width: 700px) { #pop { align-items: center; } #pop .box { border-radius: 22px; } }
+  @media (prefers-color-scheme: dark) { #pop { color: #eaf0ff; } #pop .box { background: #16204f; } #pop .s { color: #a9b5de; } #pop button { background: #ffc23d; color: #1b1500; } #pop button.soft { background: #26336f; color: #eaf0ff; } #pop ol img { border-color: #33417f; } }
 </style>
 </head>
 <body>
@@ -25,14 +41,16 @@
   // Shows the Apps Script web app full screen, so Google's "created by a Google Apps Script user" bar is not shown.
   // Anything after ? (for example ?v=classic) is passed on to the app.
   var APP = 'https://script.google.com/macros/s/AKfycbxPU3qgcFrOyYtErUbggG5B9uafzfDPhu-Bi5910BYA-07-RLikz2KBr7Ps2OAled_9/exec';
-  document.getElementById('app').src = APP + location.search;
+  document.getElementById('app').src = APP + location.search.replace(/([?&])open=[a-z]*&?/, '$1').replace(/[?&]$/, '');   // open= is for alerts.js
   // Install prompt (Version 63): the app asks this page whether it can offer "Install the app".
   // Android/Chrome gives the install offer only to this top page, so it is kept here and used when the app asks.
   var offer = null, installed = false;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; tell(); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; tell(); if (window.askLater) askLater(); });
   window.addEventListener('appinstalled', function () { installed = true; offer = null; tell(); });
   var asker = null, askerOrigin = '';
   function okOrigin(o) { return /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(o); }
+  // Only a page inside our own frame may talk to this one (not another tab or a page that has framed this one).
+  function inside(w) { try { while (w && w !== w.parent) { if (w.parent === window) return true; w = w.parent; } } catch (x) {} return false; }
   function state() {
     var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     return { t: 'asa-install-state', standalone: !!(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone),
@@ -40,7 +58,7 @@
   }
   function tell() { if (asker) try { asker.postMessage(state(), askerOrigin); } catch (x) {} }
   window.addEventListener('message', function (e) {
-    if (!okOrigin(e.origin) || !e.data || typeof e.data.t !== 'string') return;
+    if (!okOrigin(e.origin) || !inside(e.source) || !e.data || typeof e.data.t !== 'string') return;
     asker = e.source; askerOrigin = e.origin;
     if (e.data.t === 'asa-install?') tell();
     if (e.data.t === 'asa-install-go' && offer) {
@@ -51,6 +69,7 @@
   // Lets phones add this page to the home screen as the "Polow Altar Servers" app.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
+<script src="alerts.js"></script>
 <noscript><p style="color:#fff;font-family:sans-serif;padding:1em">Please <a style="color:#fc0" href="https://script.google.com/macros/s/AKfycbxPU3qgcFrOyYtErUbggG5B9uafzfDPhu-Bi5910BYA-07-RLikz2KBr7Ps2OAled_9/exec">open the register here</a>.</p></noscript>
 </body>
 </html>
