@@ -16,7 +16,7 @@ self.addEventListener('fetch', function (e) {
 });
 
 // Phone alerts (Version 79). The message is locked for this phone only and says just that something is new.
-var GO = ['home', 'rota', 'notices', 'news'];
+var GO = ['home', 'rota', 'notices', 'news', 'log'];
 self.addEventListener('push', function (e) {
   var m = {};
   try { m = e.data ? e.data.json() : {}; } catch (x) { m = {}; }

@@ -7,7 +7,7 @@
   'use strict';
   var WEEK = 7 * 864e5, app = null, appOrigin = '', key = '', sub = null, card = '', asked = false, busy = false, go = '', timer = 0;
   var can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  var GO = ['home', 'rota', 'notices', 'news'];
+  var GO = ['home', 'rota', 'notices', 'news', 'log'];
   function get(k) { try { return localStorage.getItem('polow_' + k) || ''; } catch (e) { return ''; } }
   function put(k, v) { try { if (v) localStorage.setItem('polow_' + k, v); else localStorage.removeItem('polow_' + k); } catch (e) {} }
   function later(k, ms) { put('later_' + k, String(Date.now() + (ms || WEEK))); }
