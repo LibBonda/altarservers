@@ -17,6 +17,24 @@
 <style>
   html, body { margin: 0; height: 100%; background: #0b1440; overflow: hidden; }
   iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; }
+  /* The small card on opening (alerts.js): sits above the app's bottom bar and leaves the app usable */
+  #pop { position: fixed; z-index: 9; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: 380px; margin: 0 auto; box-sizing: border-box; max-height: calc(100% - 110px); overflow: auto; padding: 12px 14px; border-radius: 18px; background: #fff; color: #17204a; box-shadow: 0 10px 34px rgba(3, 8, 34, .45); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; animation: pop .25s ease-out; }
+  #pop.low { bottom: calc(14px + env(safe-area-inset-bottom)); }   /* the sign-in page has no bottom bar */
+  @keyframes pop { from { opacity: 0; transform: translateY(16px); } }
+  #pop .top { display: flex; gap: 11px; align-items: flex-start; }
+  #pop .ic { flex: none; width: 38px; height: 38px; border-radius: 11px; }
+  #pop .tx { flex: 1; min-width: 0; padding-top: 1px; }
+  #pop h2 { font-size: 16px; line-height: 1.3; margin: 0; } #pop p { margin: 1px 0 0; color: #56608a; font-size: 14px; }
+  #pop button { font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.2; border: 0; border-radius: 12px; cursor: pointer; min-height: 44px; padding: 8px 14px; background: #1c2f8f; color: #fff; }
+  #pop button.soft { background: none; color: #1c2f8f; }
+  #pop button.x { flex: none; margin: -8px -10px 0 -4px; padding: 0; width: 44px; background: none; color: #56608a; font-size: 17px; }
+  #pop .b { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; } #pop .b:empty { display: none; }
+  #pop ol { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: n; } #pop ol li { counter-increment: n; display: flex; gap: 10px; align-items: center; padding: 6px 0; }
+  #pop ol li::before { content: counter(n); flex: none; width: 24px; height: 24px; border-radius: 50%; background: #eef1fb; color: #1c2f8f; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  #pop ol li span { flex: 1; } #pop ol svg { flex: none; width: 24px; height: 24px; fill: none; stroke: #1c2f8f; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #pop button:focus-visible { outline: 3px solid #ffc23d; outline-offset: 1px; }
+  @media (min-width: 760px) { #pop { left: auto; right: 24px; bottom: 24px; width: 380px; } }
+  @media (prefers-reduced-motion: reduce) { #pop { animation: none; } }
 </style>
 </head>
 <body>
@@ -25,14 +43,16 @@
   // Shows the Apps Script web app full screen, so Google's "created by a Google Apps Script user" bar is not shown.
   // Anything after ? (for example ?v=classic) is passed on to the app.
   var APP = 'https://script.google.com/macros/s/AKfycbxPU3qgcFrOyYtErUbggG5B9uafzfDPhu-Bi5910BYA-07-RLikz2KBr7Ps2OAled_9/exec';
-  document.getElementById('app').src = APP + location.search;
+  document.getElementById('app').src = APP + location.search.replace(/([?&])open=[a-z]*&?/, '$1').replace(/[?&]$/, '');   // open= is for alerts.js
   // Install prompt (Version 63): the app asks this page whether it can offer "Install the app".
   // Android/Chrome gives the install offer only to this top page, so it is kept here and used when the app asks.
   var offer = null, installed = false;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; tell(); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; tell(); if (window.askLater) askLater(); });
   window.addEventListener('appinstalled', function () { installed = true; offer = null; tell(); });
   var asker = null, askerOrigin = '';
   function okOrigin(o) { return /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(o); }
+  // Only a page inside our own frame may talk to this one (not another tab or a page that has framed this one).
+  function inside(w) { try { while (w && w !== w.parent) { if (w.parent === window) return true; w = w.parent; } } catch (x) {} return false; }
   function state() {
     var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     return { t: 'asa-install-state', standalone: !!(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone),
@@ -40,7 +60,7 @@
   }
   function tell() { if (asker) try { asker.postMessage(state(), askerOrigin); } catch (x) {} }
   window.addEventListener('message', function (e) {
-    if (!okOrigin(e.origin) || !e.data || typeof e.data.t !== 'string') return;
+    if (!okOrigin(e.origin) || !inside(e.source) || !e.data || typeof e.data.t !== 'string') return;
     asker = e.source; askerOrigin = e.origin;
     if (e.data.t === 'asa-install?') tell();
     if (e.data.t === 'asa-install-go' && offer) {
@@ -51,6 +71,7 @@
   // Lets phones add this page to the home screen as the "Polow Altar Servers" app.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
+<script src="alerts.js"></script>
 <noscript><p style="color:#fff;font-family:sans-serif;padding:1em">Please <a style="color:#fc0" href="https://script.google.com/macros/s/AKfycbxPU3qgcFrOyYtErUbggG5B9uafzfDPhu-Bi5910BYA-07-RLikz2KBr7Ps2OAled_9/exec">open the register here</a>.</p></noscript>
 </body>
 </html>
